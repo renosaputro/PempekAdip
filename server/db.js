@@ -192,9 +192,20 @@ export async function initDatabase() {
       username VARCHAR(50) NOT NULL UNIQUE,
       password_hash VARCHAR(255) NOT NULL,
       name VARCHAR(100) NOT NULL DEFAULT 'Admin Pempek Adip',
+      role ENUM('owner', 'staff') NOT NULL DEFAULT 'staff',
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     )
   `);
+
+  // Migrasi aman: pastikan kolom role ada pada tabel admins yang sudah dibuat sebelumnya
+  const [roleCol] = await db.query(
+    `SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS
+     WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'admins' AND COLUMN_NAME = 'role'`,
+    [DB_CONFIG.database]
+  );
+  if (roleCol.length === 0) {
+    await db.query("ALTER TABLE admins ADD COLUMN role ENUM('owner', 'staff') NOT NULL DEFAULT 'staff' AFTER name");
+  }
 
   await db.query(`
     CREATE TABLE IF NOT EXISTS menus (
@@ -224,9 +235,14 @@ export async function initDatabase() {
       payment_method VARCHAR(60) NOT NULL DEFAULT 'QRIS',
       subtotal INT NOT NULL DEFAULT 0,
       distance_km DECIMAL(6,2) DEFAULT NULL,
+      dest_lat DECIMAL(9,6) DEFAULT NULL,
+      dest_lng DECIMAL(9,6) DEFAULT NULL,
       shipping_fee INT NOT NULL DEFAULT 0,
       total INT NOT NULL DEFAULT 0,
       status ENUM('unpaid', 'packed', 'shipped', 'completed', 'cancelled') NOT NULL DEFAULT 'unpaid',
+      snap_token VARCHAR(255) DEFAULT NULL,
+      payment_url VARCHAR(500) DEFAULT NULL,
+      payment_ref VARCHAR(120) DEFAULT NULL,
       expires_at DATETIME NOT NULL,
       paid_at DATETIME DEFAULT NULL,
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -250,27 +266,55 @@ export async function initDatabase() {
     )
   `);
 
-  // Pastikan kolom distance_km ada jika tabel orders sudah dibuat sebelumnya
-  const [distCol] = await db.query(
-    `SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS
-     WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'orders' AND COLUMN_NAME = 'distance_km'`,
-    [DB_CONFIG.database]
-  );
-  if (distCol.length === 0) {
-    await db.query("ALTER TABLE orders ADD COLUMN distance_km DECIMAL(6,2) DEFAULT NULL AFTER subtotal");
+  await db.query(`
+    CREATE TABLE IF NOT EXISTS store_settings (
+      setting_key VARCHAR(80) PRIMARY KEY,
+      setting_value TEXT NOT NULL,
+      updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+    )
+  `);
+
+  // Pastikan kolom tambahan ada jika tabel orders sudah dibuat sebelumnya
+  const extraCols = [
+    { name: "distance_km", def: "DECIMAL(6,2) DEFAULT NULL AFTER subtotal" },
+    { name: "dest_lat", def: "DECIMAL(9,6) DEFAULT NULL AFTER distance_km" },
+    { name: "dest_lng", def: "DECIMAL(9,6) DEFAULT NULL AFTER dest_lat" },
+    { name: "snap_token", def: "VARCHAR(255) DEFAULT NULL AFTER status" },
+    { name: "payment_url", def: "VARCHAR(500) DEFAULT NULL AFTER snap_token" },
+    { name: "payment_ref", def: "VARCHAR(120) DEFAULT NULL AFTER payment_url" },
+  ];
+  for (const col of extraCols) {
+    const [exists] = await db.query(
+      `SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS
+       WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'orders' AND COLUMN_NAME = ?`,
+      [DB_CONFIG.database, col.name]
+    );
+    if (exists.length === 0) {
+      await db.query(`ALTER TABLE orders ADD COLUMN ${col.name} ${col.def}`);
+    }
   }
 
-  // Seed admin default jika tabel admins masih kosong
+  // Seed admin utama default jika tabel admins masih kosong
+  const defaultUser = process.env.ADMIN_USERNAME || "admin";
   const [adminRows] = await db.query("SELECT COUNT(*) AS total FROM admins");
   if (adminRows[0].total === 0) {
-    const defaultUser = process.env.ADMIN_USERNAME || "admin";
     const defaultPass = process.env.ADMIN_PASSWORD || "adip123";
     const hash = await bcrypt.hash(defaultPass, 10);
     await db.query(
-      "INSERT INTO admins (username, password_hash, name) VALUES (?, ?, ?)",
-      [defaultUser, hash, "Admin Pempek Adip"]
+      "INSERT INTO admins (username, password_hash, name, role) VALUES (?, ?, ?, 'owner')",
+      [defaultUser, hash, "Admin Utama Pempek Adip"]
     );
-    console.log(`[DB] Seeded default admin -> username: "${defaultUser}"`);
+    console.log(`[DB] Seeded primary owner admin -> username: "${defaultUser}"`);
+  } else {
+    // Pastikan admin utama (defaultUser atau id terkecil) selalu ber-role 'owner'
+    const [owners] = await db.query("SELECT id FROM admins WHERE role = 'owner' LIMIT 1");
+    if (owners.length === 0) {
+      await db.query("UPDATE admins SET role = 'owner' WHERE username = ?", [defaultUser]);
+      const [stillNoOwner] = await db.query("SELECT id FROM admins WHERE role = 'owner' LIMIT 1");
+      if (stillNoOwner.length === 0) {
+        await db.query("UPDATE admins SET role = 'owner' ORDER BY id ASC LIMIT 1");
+      }
+    }
   }
 
   // Seed 12 menu awal Pempek Adip jika tabel menus masih kosong
@@ -284,6 +328,25 @@ export async function initDatabase() {
       );
     }
     console.log(`[DB] Seeded ${INITIAL_MENUS.length} initial Pempek Adip menus.`);
+  }
+
+  // Seed pengaturan toko default jika store_settings masih kosong
+  const defaultSettings = {
+    store_name: "Pempek Adip",
+    store_address: "Karang Melati, Kec. Semendawai Tim., Kabupaten Ogan Komering Ulu Timur, Sumatera Selatan 32185",
+    store_whatsapp: "6285874106998",
+    store_phone: "0858-7410-6998",
+    store_instagram: "@pempekadip",
+    shipping_base_fee: "5000",
+    shipping_base_km: "2",
+    shipping_per_km: "2500",
+    payment_window_minutes: "15",
+  };
+  for (const [k, v] of Object.entries(defaultSettings)) {
+    await db.query(
+      "INSERT IGNORE INTO store_settings (setting_key, setting_value) VALUES (?, ?)",
+      [k, v]
+    );
   }
 
   console.log(`[DB] Connected to MySQL database "${DB_CONFIG.database}" at ${DB_CONFIG.host}:${DB_CONFIG.port}`);

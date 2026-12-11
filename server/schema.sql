@@ -13,6 +13,7 @@ CREATE TABLE IF NOT EXISTS admins (
   username VARCHAR(50) NOT NULL UNIQUE,
   password_hash VARCHAR(255) NOT NULL,
   name VARCHAR(100) NOT NULL DEFAULT 'Admin Pempek Adip',
+  role ENUM('owner', 'staff') NOT NULL DEFAULT 'staff',
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -41,9 +42,14 @@ CREATE TABLE IF NOT EXISTS orders (
   payment_method VARCHAR(60) NOT NULL DEFAULT 'QRIS',
   subtotal INT NOT NULL DEFAULT 0,
   distance_km DECIMAL(6,2) DEFAULT NULL,
+  dest_lat DECIMAL(9,6) DEFAULT NULL,
+  dest_lng DECIMAL(9,6) DEFAULT NULL,
   shipping_fee INT NOT NULL DEFAULT 0,
   total INT NOT NULL DEFAULT 0,
   status ENUM('unpaid', 'packed', 'shipped', 'completed', 'cancelled') NOT NULL DEFAULT 'unpaid',
+  snap_token VARCHAR(255) DEFAULT NULL,
+  payment_url VARCHAR(500) DEFAULT NULL,
+  payment_ref VARCHAR(120) DEFAULT NULL,
   expires_at DATETIME NOT NULL,
   paid_at DATETIME DEFAULT NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -62,4 +68,10 @@ CREATE TABLE IF NOT EXISTS order_items (
   qty INT NOT NULL,
   subtotal INT NOT NULL,
   CONSTRAINT fk_order_items_order FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS store_settings (
+  setting_key VARCHAR(80) PRIMARY KEY,
+  setting_value TEXT NOT NULL,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 );
