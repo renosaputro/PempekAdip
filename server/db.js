@@ -4,12 +4,15 @@ import dotenv from "dotenv";
 
 dotenv.config();
 
+const DB_SSL_ENABLED = process.env.DB_SSL === "true";
+
 const DB_CONFIG = {
-  host: process.env.DB_HOST || "127.0.0.1",
-  port: Number(process.env.DB_PORT || 3306),
-  user: process.env.DB_USER || "root",
-  password: process.env.DB_PASSWORD || "",
-  database: process.env.DB_NAME || "pempek_adip",
+  host: process.env.DB_HOST || process.env.MYSQLHOST || "127.0.0.1",
+  port: Number(process.env.DB_PORT || process.env.MYSQLPORT || 3306),
+  user: process.env.DB_USER || process.env.MYSQLUSER || "root",
+  password: process.env.DB_PASSWORD ?? process.env.MYSQLPASSWORD ?? "",
+  database: process.env.DB_NAME || process.env.MYSQLDATABASE || "pempek_adip",
+  ...(DB_SSL_ENABLED ? { ssl: { rejectUnauthorized: false } } : {}),
 };
 
 const INITIAL_MENUS = [
@@ -152,11 +155,7 @@ let pool = null;
 export function getPool() {
   if (!pool) {
     pool = mysql.createPool({
-      host: DB_CONFIG.host,
-      port: DB_CONFIG.port,
-      user: DB_CONFIG.user,
-      password: DB_CONFIG.password,
-      database: DB_CONFIG.database,
+      ...DB_CONFIG,
       waitForConnections: true,
       connectionLimit: 10,
       queueLimit: 0,
@@ -169,19 +168,18 @@ export function getPool() {
  * Inisialisasi otomatis database MySQL, tabel admins & menus, serta seed awal jika masih kosong.
  */
 export async function initDatabase() {
-  const bootstrapConn = await mysql.createConnection({
-    host: DB_CONFIG.host,
-    port: DB_CONFIG.port,
-    user: DB_CONFIG.user,
-    password: DB_CONFIG.password,
-  });
-
   try {
-    await bootstrapConn.query(
-      `CREATE DATABASE IF NOT EXISTS \`${DB_CONFIG.database}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`
-    );
-  } finally {
-    await bootstrapConn.end();
+    const { database: _dbName, ...serverOnlyConfig } = DB_CONFIG;
+    const bootstrapConn = await mysql.createConnection(serverOnlyConfig);
+    try {
+      await bootstrapConn.query(
+        `CREATE DATABASE IF NOT EXISTS \`${DB_CONFIG.database}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`
+      );
+    } finally {
+      await bootstrapConn.end();
+    }
+  } catch {
+    // Abaikan jika managed Cloud MySQL (Railway/Aiven/TiDB) sudah membuat database sebelumnya
   }
 
   const db = getPool();
