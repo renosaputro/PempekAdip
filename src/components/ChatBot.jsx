@@ -155,7 +155,7 @@ export default function ChatBot() {
   const showTypingDots = loading && lastMessage?.role === "user";
 
   return (
-    <div className="fixed bottom-5 right-5 z-[70] flex flex-col items-end sm:bottom-6 sm:right-6">
+    <div className="fixed bottom-24 right-4 z-[60] flex flex-col items-end sm:right-5 lg:bottom-6 lg:right-6">
       {/* Jendela Chat */}
       <div
         aria-hidden={!isOpen}

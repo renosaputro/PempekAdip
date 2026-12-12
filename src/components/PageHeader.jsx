@@ -23,11 +23,11 @@ export default function PageHeader({ eyebrow, title, subtitle }) {
   }, []);
 
   return (
-    <section ref={blobs} className="grain relative overflow-hidden bg-cuko pb-20 pt-36 text-cream sm:pb-28 sm:pt-44">
+    <section ref={blobs} className="grain relative overflow-hidden bg-cuko pb-12 pt-24 text-cream sm:pb-16 sm:pt-28 lg:pb-24 lg:pt-40">
       <div data-blob className="absolute -right-20 top-10 h-72 w-72 rounded-full bg-gofood/30 blur-3xl" />
       <div data-blob className="absolute -left-16 bottom-0 h-64 w-64 rounded-full bg-amber/20 blur-3xl" />
-      <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8">
-        <div data-hero className="flex items-center gap-2 text-sm font-semibold text-cream/60">
+      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div data-hero className="flex items-center gap-2 text-xs font-semibold text-cream/65 sm:text-sm">
           <TLink to="/" className="transition-colors hover:text-amber">
             Beranda
           </TLink>
@@ -37,10 +37,10 @@ export default function PageHeader({ eyebrow, title, subtitle }) {
         <SplitWords
           as="h1"
           text={title}
-          className="mt-5 max-w-4xl font-display text-5xl font-black leading-[1.05] sm:text-7xl"
+          className="mt-3 max-w-4xl font-display text-3xl font-black leading-[1.08] sm:mt-4 sm:text-5xl lg:text-6xl"
         />
         {subtitle && (
-          <p data-hero className="mt-6 max-w-xl text-lg text-cream/70">
+          <p data-hero className="mt-3 max-w-xl text-sm leading-relaxed text-cream/75 sm:mt-5 sm:text-base lg:text-lg">
             {subtitle}
           </p>
         )}

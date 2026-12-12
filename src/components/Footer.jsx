@@ -4,7 +4,7 @@ import brandLogo from "../assets/logo-pempek-adip.png";
 
 export default function Footer() {
   return (
-    <footer className="grain relative overflow-hidden bg-cuko text-cream">
+    <footer className="grain relative overflow-hidden bg-cuko pb-24 text-cream lg:pb-0">
       <div className="relative z-10 mx-auto grid max-w-7xl gap-12 px-5 py-16 sm:px-8 md:grid-cols-[1.45fr_1fr_1fr]">
         <div>
           <img

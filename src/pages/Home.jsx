@@ -177,7 +177,7 @@ export default function Home() {
         onMouseLeave={() => {
           pauseAutoRef.current = false;
         }}
-        className="relative flex min-h-screen items-center overflow-hidden bg-cream pb-16 pt-28 sm:pt-32"
+        className="relative flex items-center overflow-hidden bg-cream pb-12 pt-24 sm:pb-16 sm:pt-28 lg:min-h-[88vh] lg:py-28"
       >
         {/* Dekorasi lingkaran latar lembut di sisi kanan seperti wireframe referensi */}
         <div
@@ -286,7 +286,7 @@ export default function Home() {
           </div>
 
           {/* Kanan: Piring Utama Melingkar + Orbit Satelit Berputar */}
-          <div className="relative mx-auto flex h-[340px] w-[340px] items-center justify-center sm:h-[480px] sm:w-[480px] lg:h-[520px] lg:w-[520px]">
+          <div className="relative mx-auto flex h-[300px] w-[300px] items-center justify-center sm:h-[440px] sm:w-[440px] lg:h-[520px] lg:w-[520px]">
             {/* Cincin Orbit Putus-Putus + Thumbnail Satelit */}
             <div
               ref={orbitRingRef}

@@ -37,6 +37,12 @@ export default function PageAnimations({ children }) {
   useLayoutEffect(() => {
     window.scrollTo(0, 0);
     const el = root.current;
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) return;
+
     let started = false;
     let timer;
 
@@ -45,7 +51,7 @@ export default function PageAnimations({ children }) {
       gsap.utils.toArray("[data-reveal]").forEach((n) => gsap.set(n, hiddenState(n.dataset.reveal)));
       gsap.set(".split-inner", { yPercent: 115 });
       gsap.utils.toArray("[data-clip]").forEach((n) => gsap.set(n, { clipPath: "inset(0% 0% 100% 0%)" }));
-      gsap.set("[data-hero]", { opacity: 0, y: 40 });
+      gsap.set("[data-hero]", { opacity: 0, y: 24 });
     }, el);
 
     const play = () => {
@@ -56,9 +62,9 @@ export default function PageAnimations({ children }) {
         gsap.to("[data-hero]", {
           opacity: 1,
           y: 0,
-          duration: 0.9,
+          duration: 0.55,
           ease: "power3.out",
-          stagger: 0.12,
+          stagger: 0.08,
           clearProps: "transform",
         });
 
@@ -66,7 +72,7 @@ export default function PageAnimations({ children }) {
         const items = gsap.utils.toArray("[data-reveal]");
         if (items.length) {
           ScrollTrigger.batch(items, {
-            start: "top 92%",
+            start: "top 96%",
             once: true,
             onEnter: (batch) =>
               gsap.to(batch, {
@@ -74,9 +80,9 @@ export default function PageAnimations({ children }) {
                 x: 0,
                 y: 0,
                 scale: 1,
-                duration: 0.95,
+                duration: 0.55,
                 ease: "power3.out",
-                stagger: 0.12,
+                stagger: 0.08,
                 overwrite: true,
                 clearProps: "transform",
               }),
@@ -87,10 +93,10 @@ export default function PageAnimations({ children }) {
         gsap.utils.toArray("[data-split]").forEach((n) => {
           gsap.to(n.querySelectorAll(".split-inner"), {
             yPercent: 0,
-            duration: 1.1,
+            duration: 0.65,
             ease: "power4.out",
-            stagger: 0.07,
-            scrollTrigger: { trigger: n, start: "top 93%", once: true },
+            stagger: 0.04,
+            scrollTrigger: { trigger: n, start: "top 96%", once: true },
           });
         });
 
@@ -98,9 +104,9 @@ export default function PageAnimations({ children }) {
         gsap.utils.toArray("[data-clip]").forEach((n) => {
           gsap.to(n, {
             clipPath: "inset(0% 0% 0% 0%)",
-            duration: 1.3,
+            duration: 0.75,
             ease: "power4.inOut",
-            scrollTrigger: { trigger: n, start: "top 90%", once: true },
+            scrollTrigger: { trigger: n, start: "top 94%", once: true },
           });
         });
 

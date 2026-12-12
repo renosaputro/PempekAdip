@@ -2,7 +2,7 @@ import { useState } from "react";
 import { formatRupiah } from "../data.js";
 import { useCart } from "../context/CartContext.jsx";
 
-export default function MenuCard({ item, reveal = true }) {
+export default function MenuCard({ item, reveal = false }) {
   const { addToCart, items } = useCart();
   const [justAdded, setJustAdded] = useState(false);
 
@@ -57,15 +57,15 @@ export default function MenuCard({ item, reveal = true }) {
           {formatRupiah(item.price)}
         </span>
       </div>
-      <div className="flex flex-1 flex-col p-6">
-        <h3 className="font-display text-2xl font-black">{item.name}</h3>
-        <p className="mt-2 flex-1 text-sm leading-relaxed text-cuko/65">{item.desc}</p>
-        <div className="mt-5">
+      <div className="flex flex-1 flex-col p-4 sm:p-5 lg:p-6">
+        <h3 className="font-display text-xl font-black sm:text-2xl">{item.name}</h3>
+        <p className="mt-1.5 flex-1 text-sm leading-relaxed text-cuko/65 sm:mt-2">{item.desc}</p>
+        <div className="mt-4 sm:mt-5">
           {isOutOfStock ? (
             <button
               type="button"
               disabled
-              className="w-full cursor-not-allowed rounded-full bg-cuko/15 px-5 py-2.5 text-sm font-bold text-cuko/45"
+              className="min-h-[44px] w-full cursor-not-allowed rounded-full bg-cuko/15 px-5 py-2.5 text-sm font-bold text-cuko/45"
             >
               Sementara Habis
             </button>
@@ -73,7 +73,7 @@ export default function MenuCard({ item, reveal = true }) {
             <button
               type="button"
               onClick={handleAdd}
-              className={`btn-shine inline-flex w-full items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold shadow-md transition-all duration-300 active:scale-95 ${
+              className={`btn-shine inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold shadow-md transition-all duration-300 active:scale-95 ${
                 justAdded
                   ? "bg-emerald-600 text-white shadow-emerald-600/25"
                   : "bg-gofood text-white shadow-gofood/25 hover:-translate-y-0.5 hover:bg-gofood-dark"
