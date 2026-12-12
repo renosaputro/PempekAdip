@@ -7,7 +7,7 @@ import path from "path";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { getPool, initDatabase } from "./db.js";
-import { streamGeminiChat } from "../api/chat.js";
+import { streamGeminiChat } from "./chat.js";
 import { validateCustomerName, validateIndonesianPhone } from "../src/utils/validators.js";
 
 dotenv.config();
@@ -371,11 +371,15 @@ async function attachOrderItems(db, orderRows) {
 // HEALTH CHECK & KONFIGURASI PAYMENT GATEWAY
 // ==========================================
 app.get("/api/health", async (_req, res) => {
+  const hasGeminiKey = Boolean(
+    (process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || process.env.VITE_GEMINI_API_KEY || "").trim()
+  );
   res.json({
     ok: true,
     db: dbReady ? "connected" : "disconnected",
     dbError: dbReady ? null : dbError,
     midtransConfigured: MIDTRANS_CONFIGURED,
+    chatConfigured: hasGeminiKey,
   });
 });
 
@@ -1807,7 +1811,12 @@ app.post("/api/chat", async (req, res) => {
     }
 
     await streamGeminiChat({
-      apiKey: (process.env.GEMINI_API_KEY || "").trim(),
+      apiKey: (
+        process.env.GEMINI_API_KEY ||
+        process.env.GOOGLE_API_KEY ||
+        process.env.VITE_GEMINI_API_KEY ||
+        ""
+      ).trim(),
       history: req.body?.history,
       message: req.body?.message,
       menus: liveMenus,

@@ -78,7 +78,7 @@ export default function About() {
           </div>
         </div>
         <div className="relative">
-          <div data-clip className="relative aspect-[4/5] overflow-hidden rounded-[2rem]">
+          <div data-clip className="relative aspect-4/5 overflow-hidden rounded-2rem">
             <img
               data-parallax="8"
               src={images.kitchen}

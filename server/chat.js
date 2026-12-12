@@ -1,8 +1,8 @@
 // Urutan model tercepat untuk respons instan chatbot
 const GEMINI_MODELS = [
-  { id: "gemini-2.5-flash", disableThinking: true },
-  { id: "gemini-2.5-flash-lite", disableThinking: false },
-  { id: "gemini-2.0-flash", disableThinking: false },
+  { id: "gemini-3.5-flash-lite", disableThinking: false },
+  { id: "gemini-3.8-flash", disableThinking: true },
+  { id: "gemini-3.6-flash", disableThinking: false },
 ];
 
 const DEFAULT_MENU_TEXT = `- Kapal Selam Besar (Pempek, Favorit): Rp 22.000, pempek isi telur ayam utuh, kenyal dan gurih, disiram cuko pedas manis.
