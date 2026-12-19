@@ -1916,7 +1916,7 @@ export default function Admin() {
                 <div className="flex flex-wrap items-center justify-between gap-3 rounded-[26px] bg-white p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
                   <div>
                     <h2 className="font-display text-xl font-black text-neutral-900">
-                      Laporan Penjualan (Harian, Mingguan, Bulanan)
+                      Laporan Penjualan
                     </h2>
                     <p className="text-xs text-neutral-500">
                       Rekap pesanan lunas, menu terlaris, dan ekspor laporan CSV.
@@ -2027,7 +2027,7 @@ export default function Admin() {
                 <div className="flex flex-wrap items-center justify-between gap-3 rounded-[26px] bg-white p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
                   <div>
                     <h2 className="font-display text-xl font-black text-neutral-900">
-                      Peta WebGIS Sebaran Pesanan & Zona Antar
+                      Peta Sebaran Pesanan
                     </h2>
                     <p className="mt-0.5 text-xs text-neutral-500">
                       Pantau lokasi pengantaran pelanggan dan jangkauan radius dari toko Karang Melati, OKU Timur.
