@@ -1251,7 +1251,7 @@ export default function Admin() {
                 {/* ROW 1: 4 KARTU KPI */}
                 <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                   {/* KPI 1: Total Omzet + Mini Bar Chart */}
-                  <div className="flex items-center justify-between rounded-[24px] bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
+                  <div className="flex items-center justify-between rounded-24px bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
                     <div>
                       <p className="text-xs font-medium text-neutral-400">Total Omzet Lunas</p>
                       <p className="mt-1.5 font-display text-xl font-black text-neutral-900 sm:text-2xl">
@@ -1270,7 +1270,7 @@ export default function Admin() {
                   </div>
 
                   {/* KPI 2: Transaksi Lunas + Sparkline */}
-                  <div className="flex items-center justify-between rounded-[24px] bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
+                  <div className="flex items-center justify-between rounded-24px bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
                     <div className="flex items-center gap-3.5">
                       <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#EEF3F0] text-[#5A786B]">
                         <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -1292,7 +1292,7 @@ export default function Admin() {
                   </div>
 
                   {/* KPI 3: Omzet Hari Ini */}
-                  <div className="flex items-center gap-3.5 rounded-[24px] bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
+                  <div className="flex items-center gap-3.5 rounded-24px bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
                     <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F6F1E6] text-[#B0894B]">
                       <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                         <rect x="2" y="6" width="20" height="14" rx="3" />
@@ -1311,7 +1311,7 @@ export default function Admin() {
                   <button
                     type="button"
                     onClick={() => handleTabSelect("orders")}
-                    className="flex items-center justify-between rounded-[24px] bg-gradient-to-br from-[#688578] to-[#4B665A] p-5 text-left text-white shadow-[0_6px_20px_rgba(75,102,90,0.22)] transition hover:-translate-y-0.5"
+                    className="flex items-center justify-between rounded-24px bg-linear-to-br from-[#688578] to-[#4B665A] p-5 text-left text-white shadow-[0_6px_20px_rgba(75,102,90,0.22)] transition hover:-translate-y-0.5"
                   >
                     <div>
                       <p className="text-xs font-medium text-white/80">Pesanan Aktif</p>
@@ -1833,7 +1833,7 @@ export default function Admin() {
                                       out ? "grayscale opacity-55" : ""
                                     }`}
                                   />
-                                  <div className="min-w-[160px]">
+                                  <div className="min-w-160px">
                                     <div className="flex flex-wrap items-center gap-1.5">
                                       <span className="font-bold text-neutral-900">{item.name}</span>
                                       {item.tag && (
@@ -1956,19 +1956,19 @@ export default function Admin() {
                   <>
                     {/* 3 Kartu Ringkasan Harian, Mingguan, Bulanan */}
                     <div className="grid gap-4 sm:grid-cols-3">
-                      <div className="rounded-[24px] bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
+                      <div className="rounded-24px bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
                         <p className="text-xs font-medium text-neutral-400">Omzet Hari Ini (Harian)</p>
                         <p className="mt-1.5 font-display text-2xl font-black text-neutral-900">
                           {formatRupiah(report.summary.todayRevenue)}
                         </p>
                       </div>
-                      <div className="rounded-[24px] bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
+                      <div className="rounded-24px bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
                         <p className="text-xs font-medium text-neutral-400">Omzet 7 Hari (Mingguan)</p>
                         <p className="mt-1.5 font-display text-2xl font-black text-[#4B665A]">
                           {formatRupiah(report.summary.weekRevenue)}
                         </p>
                       </div>
-                      <div className="rounded-[24px] bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
+                      <div className="rounded-24px bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
                         <p className="text-xs font-medium text-neutral-400">Omzet Bulan Ini (Bulanan)</p>
                         <p className="mt-1.5 font-display text-2xl font-black text-neutral-900">
                           {formatRupiah(report.summary.monthRevenue)}
